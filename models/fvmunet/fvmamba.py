@@ -536,7 +536,7 @@ class VSSLayer(nn.Module):
         self.use_checkpoint = use_checkpoint
 
         if layer_name == 'Bottleneck_layer':
-            # self.convBottleneckBlock =ConvBottleneckBlock(dim, dim ,dim)
+         
             self.BottleneckBlock = CSAM(dim)
             self.blocks = None
 
@@ -768,10 +768,7 @@ class VSSM(nn.Module):
         self.final_up = Final_PatchExpand2D(dim=dims_decoder[-1], dim_scale=4, norm_layer=norm_layer)
         self.final_conv = nn.Conv2d(dims_decoder[-1] // 4, num_classes, 1)
 
-        # self.norm = norm_layer(self.num_features)
-        # self.avgpool = nn.AdaptiveAvgPool1d(1)
-        # self.head = nn.Linear(self.num_features, num_classes) if num_classes > 0 else nn.Identity()
-
+     
         self.apply(self._init_weights)
 
 
@@ -825,11 +822,11 @@ class VSSM(nn.Module):
             x = x + self.absolute_pos_embed
         x = self.pos_drop(x)
         for layer in self.layers:
-            # print("x.shape:", x.shape) # x.shape: torch.Size([32, 64, 64, 96])
+            
             skip_list.append(x)
-            # print(f"skip_list[{i}].shape:", skip_list[i].shape) # skip_list[0].shape: torch.Size([32, 64, 64, 96])
+            
             x = layer(x)
-        # print(skip_list[4].shape) # torch.Size([32, 8, 8, 768])
+        
 
 
         # CFB switch
@@ -845,13 +842,13 @@ class VSSM(nn.Module):
             skip2 = self.f2(skip3, skip_list[1].permute(0, 3, 1, 2))
             # skip 1
             skip1 = self.f1(skip2, skip_list[0].permute(0, 3, 1, 2))
-            # print("skip3.shape:", skip3.shape) # skip3.shape: torch.Size([32, 384, 16, 16])
+          
             
             skip_list_new.append(skip1.permute(0, 2, 3, 1))
             skip_list_new.append(skip2.permute(0, 2, 3, 1))
             skip_list_new.append(skip3.permute(0, 2, 3, 1))
             skip_list_new.append(skip4)
-            # print(skip_list_new[2].shape) # torch.Size([32, 16, 16, 384])
+            
             return x, skip_list_new
 
         else:
@@ -868,7 +865,7 @@ class VSSM(nn.Module):
                     x_pre4 = x_pre4.permute(0, 3, 1, 2)
                     x_pre4 = self.gt_pre_conv4(x_pre4)  #
                     x_pre4 = F.interpolate(x_pre4, scale_factor=32, mode='bilinear', align_corners=True) # H/32 W/32 768 --> H W 1
-                    # print("x_pre4.shape", x_pre4.shape) # x_pre4.shape torch.Size([32, 1, 256, 256])
+                    
 
                 elif inx == 1:
                     # bottleneck use add skip
@@ -879,14 +876,9 @@ class VSSM(nn.Module):
                     x_pre3 = F.interpolate(x_pre3, scale_factor=16, mode='bilinear', align_corners=True) # H/16 W/16 384 --> H W 1
 
                 else:
-                    # print(x.shape) # torch.Size([32, 16, 16, 384])
-                    # --------- cat
-                    # skip = torch.cat([x, skip_list[-inx]], -1)
-                    # x = self.concat_back_dim[inx - 1](skip)
-                    # ----------add
+                   
                     x = x + skip_list[-inx]
-                    # -------------
-                    # print("skip3.shape",skip.shape) # skip3.shape torch.Size([32, 16, 16, 384])
+                  
                     x = layer_up(x)
                     if inx == 2:
                         x_pre2 = x
@@ -904,13 +896,10 @@ class VSSM(nn.Module):
                 if inx == 0:
                     x = layer_up(x)
                 elif inx == 1:
-                    # bottleneck use add skip
+                    
                     x = layer_up(x + skip_list[-inx])
                 else:
-                    # concat
-                    # skip = torch.cat([x, skip_list[-inx]], -1)
-                    # x = self.concat_back_dim[inx - 1](skip)
-                    # add
+                    
                     x = (x + skip_list[-inx])
                     x = layer_up(x)
         if self.use_ds == True:
@@ -921,12 +910,7 @@ class VSSM(nn.Module):
         else:
             return x
     def forward_final(self, x, skip_list):
-        # if self.use_cfb == True:
-            # concat
-            # skip = torch.cat([x, skip_list[0]], -1)
-            # x = self.concat_back_dim[3](skip)
-            # add
-            # x = x + skip_list[0]
+                    
         x = self.final_up(x)
         x = x.permute(0, 3, 1, 2)
         x = self.final_conv(x)
@@ -948,7 +932,7 @@ class VSSM(nn.Module):
             x, skip_list = self.forward_features(x)
             x, gt_pre = self.forward_features_up(x, skip_list)
             x = self.forward_final(x, skip_list)
-            # print(x.shape) # torch.Size([32, 1, 256, 256])
+            
             return x, gt_pre
         else:
             x, skip_list = self.forward_features(x)
@@ -1075,6 +1059,7 @@ class Cross_fusion_block(nn.Module):
         x = self.final_conv(x)
 
         return x
+
 
 
 
