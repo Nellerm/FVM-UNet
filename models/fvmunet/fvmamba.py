@@ -1060,12 +1060,3 @@ class Cross_fusion_block(nn.Module):
 
         return x
 
-
-
-
-
-
-
-
-
-
